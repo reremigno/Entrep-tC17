@@ -1,6 +1,49 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script id="pe-regles">/* Parasite EVE · système de règles choisi par le MJ dans la console (?regles=eve|anarchy|sr5|sr6), retenu pour toutes les pages */
+(function(){
+var K='pe-regles',OK={eve:1,anarchy:1,sr5:1,sr6:1},p=null,r='eve';
+try{p=new URLSearchParams(location.search).get('regles');}catch(e){}
+try{if(OK[p]){localStorage.setItem(K,p);r=p;}else{var s=localStorage.getItem(K);if(OK[s])r=s;}}catch(e){if(OK[p])r=p;}
+var NOM={eve:'Protocole EVE',anarchy:'Anarchy 2.0',sr5:'Shadowrun 5',sr6:'Shadowrun 6'};
+var CMAP={'Tir':'Armes à distance','Athlétisme':'Athlétisme','Initiative':'Perception','Pilotage':'Pilotage','Social':'Influence','Matrice':'Piratage','Sorcellerie':'Sorcellerie','Vigilance':'Perception','Ingénierie':'Ingénierie','Investigation':'Perception','Conjuration':'Conjuration','Infiltration':'Furtivité','Corps à corps':'Combat rapproché','Contresort':'Sorcellerie (contresort)'};
+var C5={'Tir':'Pistolets','Athlétisme':'Gymnastique','Initiative':'Perception','Pilotage':'Pilotage de véhicules terrestres','Social':'Négociation','Matrice':'Hacking','Sorcellerie':'Lancement de sorts','Vigilance':'Perception','Ingénierie':'Informatique','Investigation':'Perception','Conjuration':'Invocation','Infiltration':'Infiltration','Corps à corps':'Combat à mains nues','Contresort':'Contresort'};
+var C6={'Tir':'Armes à feu','Athlétisme':'Athlétisme','Initiative':'Perception','Pilotage':'Pilotage','Social':'Influence','Matrice':'Piratage','Sorcellerie':'Sorcellerie','Vigilance':'Perception','Ingénierie':'Ingénierie','Investigation':'Perception','Conjuration':'Conjuration','Infiltration':'Furtivité','Corps à corps':'Combat rapproché','Contresort':'Sorcellerie (contresort)'};
+var A5={'Matrice':'Logique','Ingénierie':'Logique','Social':'Charisme','Sorcellerie':'Magie','Conjuration':'Magie','Tir':'Agilité','Pilotage':'Réaction','Vigilance':'Intuition','Investigation':'Intuition','Infiltration':'Agilité','Athlétisme':'Agilité','Corps à corps':'Agilité','Initiative':'Intuition','Contresort':'Magie'};
+var SUC={1:1,2:1,3:1,4:2,5:2,6:3,7:3,8:4,9:5,10:6,11:6,12:7},S5={1:1,2:1,3:1,4:1,5:1,6:2,7:2,8:3,9:4,10:4,11:5,12:6};
+var N=' ';
+function jet(c,n){n=+n;
+ if(r==='anarchy')return (CMAP[c]||c)+', '+(SUC[n]||Math.max(1,n-4))+' succès';
+ if(r==='sr5')return (C5[c]||c)+' + '+(A5[c]||'attribut')+', seuil'+N+(S5[n]||Math.max(1,n-5));
+ if(r==='sr6')return (C6[c]||c)+' + '+(A5[c]||'attribut')+', seuil'+N+(S5[n]||Math.max(1,n-5));
+ return (c==='Contresort'?'Sorcellerie':c)+', seuil'+N+n;}
+var I={eve:0,anarchy:1,sr5:2,sr6:3};
+function t(v){var a=v.split('|'),x=a[I[r]];if((x===undefined||x==='')&&r==='sr6')x=a[2];if(x===undefined||x==='')x=a[0];return x;}
+function tok(s){return s.replace(/⟦(\w+):([^⟧]*)⟧/g,function(m,k,v){
+ if(k==='jet'){var q=v.split(':');return jet(q[0],q[1]);}
+ if(k==='t')return t(v);
+ if(k==='glace')return (r==='eve'?'GLACE':'CI');
+ return m;});}
+window.PE={r:r,nom:NOM[r],jet:jet,t:t,tx:tok};
+document.documentElement.setAttribute('data-regles',r);
+function walk(n){if(n.nodeType===3){if(n.nodeValue.indexOf('⟦')>-1)n.nodeValue=tok(n.nodeValue);return;}
+ if(n.nodeType!==1)return;
+ if(n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+ for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
+ ['title','aria-label','placeholder'].forEach(function(a){var v=n.getAttribute&&n.getAttribute(a);if(v&&v.indexOf('⟦')>-1)n.setAttribute(a,tok(v));});}
+function badge(){if(document.getElementById('pe-regles-badge'))return;var b=document.createElement('div');b.id='pe-regles-badge';
+ b.textContent='Règles'+N+': '+NOM[r];
+ b.setAttribute('style','position:fixed;left:8px;bottom:8px;z-index:99999;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#cfe8ff;background:rgba(6,12,20,.78);border:1px solid rgba(120,180,255,.35);border-radius:4px;padding:4px 7px;pointer-events:none;text-transform:uppercase');
+ document.body.appendChild(b);}
+function go(){var st=document.createElement('style');st.textContent='.pe-conv:empty{display:none}';document.head.appendChild(st);walk(document.body);badge();
+ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData'){if(m.target.nodeValue.indexOf('⟦')>-1)m.target.nodeValue=tok(m.target.nodeValue);}else m.addedNodes.forEach(walk);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
+</script>
+
+
+
 <meta charset="UTF-8">
 <title>Scènes 7 et 8 — Entrepôt C-17</title>
 <style id="pe-polices">/* polices embarquées : la page fonctionne sans connexion */
@@ -290,12 +333,12 @@ body {
     </g>
 
     <!-- SORT -->
-    <g class="token" onmouseenter="tip(event,'SORT DE FEU','Puissance 8 · par le collier de jade\nCible : Yuki\nContre-sort : Sorcellerie, seuil 8 (6 si le collier est parti)')" onmouseleave="htip()">
+    <g class="token" onmouseenter="tip(event,'SORT DE FEU','Puissance 8 · par le collier de jade\nCible : Yuki\nContre-sort : ⟦jet:Contresort:8⟧ (⟦t:6|3 succès|2|2⟧ si le collier est parti)')" onmouseleave="htip()">
       <polygon points="628,308 690,222 752,308" fill="rgba(22,0,44,0.9)" stroke="#c040ff" stroke-width="2.8" filter="url(#fp)" class="spirit-pulse"/>
       <text x="690" y="276" text-anchor="middle" fill="#e070ff" font-family="Cinzel,serif" font-size="13" font-weight="700">SORT</text>
       <text x="690" y="294" text-anchor="middle" fill="#e070ff" font-family="Rajdhani,sans-serif" font-size="12">OFFENSIF</text>
       <rect x="646" y="314" width="88" height="24" rx="4" fill="rgba(130,20,210,0.58)"/>
-      <text x="690" y="330" text-anchor="middle" fill="#e8b0ff" font-family="Rajdhani,sans-serif" font-size="14" font-weight="700">SEUIL 8</text>
+      <text x="690" y="330" text-anchor="middle" fill="#e8b0ff" font-family="Rajdhani,sans-serif" font-size="14" font-weight="700">⟦t:SEUIL 8|4 SUCCÈS|SEUIL 3|SEUIL 3⟧</text>
     </g>
 
     <rect x="762" y="342" width="208" height="92" rx="5" fill="rgba(0,0,0,0.78)" stroke="rgba(176,48,240,0.28)" stroke-width="0.8"/>
