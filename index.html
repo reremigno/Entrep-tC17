@@ -78,10 +78,14 @@ body {
 }
 #nav-hint { font-size:11px; color:rgba(255,255,255,0.28); letter-spacing:2px; }
 
-#scene { position:absolute; inset:0; width:100%; height:100%; }
+/* La scène tient entière entre le bandeau du haut et celui du bas, quel que soit le format d’écran */
+#scene { position:absolute; left:0; right:0; top:84px; bottom:58px; width:100%; height:calc(100% - 142px); }
 
 .layer { opacity:0; transition:opacity 0.75s ease; pointer-events:none; }
 .layer.visible { opacity:1; pointer-events:all; }
+/* seul le titre de la phase en cours reste affiché, pour que les titres ne se chevauchent pas */
+.layer .ttl { transition:opacity 0.5s ease; }
+.layer:not(.current) .ttl { opacity:0; }
 
 .token { cursor:pointer; }
 .token:hover > circle,
@@ -135,7 +139,7 @@ body {
   </div>
 </div>
 
-<svg id="scene" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+<svg id="scene" viewBox="0 70 1000 880" preserveAspectRatio="xMidYMid meet">
   <defs>
     <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M2 1L8 5L2 9" fill="none" stroke="#e8c86e" stroke-width="1.5" stroke-linecap="round"/>
@@ -153,8 +157,8 @@ body {
 
   <!-- PHASE I — AMOUREUX -->
   <g id="L1" class="layer">
-    <text x="500" y="106" text-anchor="middle" fill="#e8c86e" font-family="Cinzel,serif" font-size="18" font-weight="700" letter-spacing="5">— PHASE I —</text>
-    <text x="500" y="130" text-anchor="middle" fill="#c8a850" font-family="Rajdhani,sans-serif" font-size="15" letter-spacing="3">CIBLES · ANTAGONISTE NIV. 6</text>
+    <text class="ttl" x="500" y="106" text-anchor="middle" fill="#e8c86e" font-family="Cinzel,serif" font-size="18" font-weight="700" letter-spacing="5">— PHASE I —</text>
+    <text class="ttl" x="500" y="130" text-anchor="middle" fill="#c8a850" font-family="Rajdhani,sans-serif" font-size="15" letter-spacing="3">CIBLES · ANTAGONISTE NIV. 6</text>
 
     <ellipse cx="500" cy="500" rx="155" ry="115" fill="#e8c86e" class="aura"/>
     <ellipse cx="500" cy="500" rx="155" ry="115" fill="none" stroke="#e8c86e" stroke-width="1.8" stroke-dasharray="10 7" class="pdash"/>
@@ -253,8 +257,8 @@ body {
 
   <!-- PHASE III — MENACE ASTRALE (haut) -->
   <g id="L3" class="layer">
-    <text x="500" y="96" text-anchor="middle" fill="#c040ff" font-family="Cinzel,serif" font-size="18" font-weight="700" letter-spacing="5">— PHASE III —</text>
-    <text x="500" y="118" text-anchor="middle" fill="#8828c8" font-family="Rajdhani,sans-serif" font-size="15" letter-spacing="3">MENACE ASTRALE · NIV. 9 / TERREUR 12</text>
+    <text class="ttl" x="500" y="96" text-anchor="middle" fill="#c040ff" font-family="Cinzel,serif" font-size="18" font-weight="700" letter-spacing="5">— PHASE III —</text>
+    <text class="ttl" x="500" y="118" text-anchor="middle" fill="#8828c8" font-family="Rajdhani,sans-serif" font-size="15" letter-spacing="3">MENACE ASTRALE · NIV. 9 / TERREUR 12</text>
 
     <rect x="90" y="130" width="820" height="165" rx="6" fill="rgba(120,0,220,0.08)" stroke="#9020d0" stroke-width="1.2" stroke-dasharray="5 7" class="pdash"/>
 
@@ -288,11 +292,11 @@ body {
       <text x="690" y="330" text-anchor="middle" fill="#e8b0ff" font-family="Rajdhani,sans-serif" font-size="14" font-weight="700">NIV. 9</text>
     </g>
 
-    <rect x="762" y="440" width="208" height="92" rx="5" fill="rgba(0,0,0,0.78)" stroke="rgba(176,48,240,0.28)" stroke-width="0.8"/>
-    <text x="780" y="463" fill="#b030f0" font-family="Cinzel,serif" font-size="13" letter-spacing="2">ALERTE</text>
-    <text x="780" y="484" fill="#7830a8" font-family="Rajdhani,sans-serif" font-size="14">· Attaque ciblée sur Yuki</text>
-    <text x="780" y="504" fill="#7830a8" font-family="Rajdhani,sans-serif" font-size="14">· Contre-sort possible</text>
-    <text x="780" y="524" fill="#7830a8" font-family="Rajdhani,sans-serif" font-size="14">· L'entité fuit après</text>
+    <rect x="762" y="342" width="208" height="92" rx="5" fill="rgba(0,0,0,0.78)" stroke="rgba(176,48,240,0.28)" stroke-width="0.8"/>
+    <text x="780" y="365" fill="#b030f0" font-family="Cinzel,serif" font-size="13" letter-spacing="2">ALERTE</text>
+    <text x="780" y="386" fill="#7830a8" font-family="Rajdhani,sans-serif" font-size="14">· Attaque ciblée sur Yuki</text>
+    <text x="780" y="406" fill="#7830a8" font-family="Rajdhani,sans-serif" font-size="14">· Contre-sort possible</text>
+    <text x="780" y="426" fill="#7830a8" font-family="Rajdhani,sans-serif" font-size="14">· L'entité fuit après</text>
   </g>
 
 </svg>
@@ -316,6 +320,7 @@ function go(n) {
   setTimeout(() => f.style.opacity='0', 120);
   for (let i=1;i<=3;i++) {
     document.getElementById('L'+i).classList.toggle('visible', i<=n);
+    document.getElementById('L'+i).classList.toggle('current', i===n);
     const d = document.getElementById('d'+i);
     d.className = 'pdot';
     if (i < n) d.classList.add('done-'+i);
